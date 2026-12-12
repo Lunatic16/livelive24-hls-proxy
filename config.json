@@ -1,0 +1,53 @@
+{
+  "port": 3000,
+  "preStartMinutes": 15,
+  "postEndGraceMinutes": 20,
+  "retentionHours": 24,
+  "sweepIntervalSeconds": 60,
+  "cacheTtlSeconds": 120,
+  "channelResolveTtlSeconds": 240,
+  "defaultDurationMinutes": {
+    "Soccer": 115,
+    "Basketball": 135,
+    "Ice_Hockey": 155,
+    "American_Football": 200,
+    "Baseball": 185,
+    "Tennis": 180,
+    "Table_Tennis": 90,
+    "Volleyball": 110,
+    "Badminton": 90,
+    "Snooker": 180,
+    "Boxing": 180,
+    "Mixed": 120
+  },
+  "upstreams": {
+    "tv": "https://livelive24.com/tv.json",
+    "eventsM3u8": "https://livelive24.com/api/sports_data/all_sports.m3u8",
+    "categories": [
+      "https://livelive24.com/api/categories/Soccer.json",
+      "https://livelive24.com/api/categories/American_Football.json",
+      "https://livelive24.com/api/categories/Basketball.json",
+      "https://livelive24.com/api/categories/Snooker.json",
+      "https://livelive24.com/api/categories/Tennis.json",
+      "https://livelive24.com/api/categories/Table_Tennis.json",
+      "https://livelive24.com/api/categories/Baseball.json",
+      "https://livelive24.com/api/categories/Volleyball.json",
+      "https://livelive24.com/api/categories/Badminton.json",
+      "https://livelive24.com/api/categories/Ice_Hockey.json"
+    ],
+    "matches": "https://livelive24.com/api/matches.json",
+    "boxing": "https://livelive24.com/api/boxing.json",
+    "ntv": "https://livelive24.com/test/ntv/ntv.json"
+  },
+  "channelPlayerBase": "https://wideiptv.top/player/",
+  "channelTokenRefresh": "https://wideiptv.top/api/refresh_token.php",
+  "requestHeaders": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36",
+    "perHostReferer": {
+      "vivo155.com": "https://livelive24.com/",
+      "klmysrmyy.com": "https://kzd1101pc.8l6iel.com/",
+      "8l6iel.com": "https://kzd1101pc.8l6iel.com/",
+      "hdm1.net": "https://wideiptv.top/"
+    }
+  }
+}

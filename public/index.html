@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LiveLive · Playlist & EPG Engine</title>
+<link rel="stylesheet" href="/css/app.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230f172a'/><path d='M38 30l30 20-30 20z' fill='%2338bdf8'/></svg>">
+</head>
+<body>
+
+<header id="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 100 100" width="26" height="26"><rect width="100" height="100" rx="20" fill="#12202f"/><path d="M38 30l30 20-30 20z" fill="var(--accent)"/></svg>
+    <span>LiveLive<b>TV</b></span>
+  </div>
+
+  <nav id="tabs">
+    <button class="tab active" id="tab-247" data-tab="247">24/7 <span class="badge" id="count-247">–</span></button>
+    <button class="tab" id="tab-events" data-tab="events">Events <span class="badge badge-live" id="count-live">0</span></button>
+  </nav>
+
+  <div class="topbar-actions">
+    <div id="searchwrap">
+      <svg viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+      <input id="search" type="search" placeholder="Search channels / events…" autocomplete="off">
+    </div>
+    <button id="btn-playlists" class="ghost-btn" title="Playlists & EPG">
+      <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M3 6h12v2H3V6zm0 5h12v2H3v-2zm0 5h8v2H3v-2zm14-3l6 4-6 4v-8z"/></svg>
+      Playlists
+    </button>
+    <button id="btn-wall" class="ghost-btn" title="Multiview wall">
+      <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M3 3h8v8H3V3zm10 0h8v5h-8V3zM3 13h8v8H3v-8zm10 3h8v5h-8v-5zm0-8h8v3h-8V8z"/></svg>
+      Multiview
+    </button>
+    <button id="btn-collapse" class="ghost-btn" title="Collapse browser for a bigger video">
+      <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M4 4h16v2H4V4zm0 14h16v2H4v-2zm0-7h16v2H4v-2z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="layout">
+  <!-- Player column -->
+  <section id="player-col">
+    <div id="player-shell" class="">
+      <video id="video" playsinline webkit-playsinline></video>
+
+      <!-- idle / resume overlay (never autoplays) -->
+      <div id="idle-overlay" class="overlay visible">
+        <div class="idle-card">
+          <div class="idle-title" id="idle-title">Nothing playing</div>
+          <div class="idle-sub" id="idle-sub">Pick a channel or event from the browser</div>
+          <button id="btn-resume" class="accent-btn hidden">Resume last</button>
+        </div>
+      </div>
+
+      <!-- error overlay -->
+      <div id="error-overlay" class="overlay hidden">
+        <div class="error-card">
+          <div class="err-icon">!</div>
+          <div id="error-title">Playback error</div>
+          <div id="error-detail" class="idle-sub"></div>
+          <div class="err-actions">
+            <button id="btn-retry" class="accent-btn">Retry</button>
+            <button id="btn-next-source" class="ghost-btn">Next source</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- loading -->
+      <div id="loading-overlay" class="overlay hidden"><div class="spinner"></div></div>
+
+      <!-- control bar (overlaid on the video, fades out after 3s idle) -->
+      <div id="controls">
+        <div class="ctl-left">
+          <button id="ctl-prev" class="ctl-btn" title="Previous"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M6 6h2v12H6V6zm3.5 6L18 6v12l-8.5-6z"/></svg></button>
+          <button id="ctl-play" class="ctl-btn" title="Play/Pause"><svg id="ic-play" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M8 5v14l11-7L8 5z"/></svg></button>
+          <button id="ctl-stop" class="ctl-btn" title="Stop"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M6 6h12v12H6z"/></svg></button>
+          <button id="ctl-next" class="ctl-btn" title="Next"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M16 6h2v12h-2V6zM6 6l8.5 6L6 18V6z"/></svg></button>
+          <div id="volume-group">
+            <button id="ctl-mute" class="ctl-btn" title="Mute"><svg id="ic-vol" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg></button>
+            <input id="volume" type="range" min="0" max="100" value="80">
+          </div>
+          <span id="now-title">No stream selected</span>
+          <button id="ctl-fav" class="ctl-btn star" title="Favorite">&#9734;</button>
+        </div>
+        <div class="ctl-right">
+          <select id="ctl-quality" class="ctl-select hidden" title="Source / quality"></select>
+          <button id="ctl-pip" class="ctl-btn" title="Picture-in-picture"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z"/></svg></button>
+          <button id="ctl-fs" class="ctl-btn" title="Fullscreen"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Browser sidebar -->
+  <aside id="browser">
+    <div id="filter-row">
+      <div id="chips" class="chips"><!-- group / category chips injected --></div>
+      <div class="filter-right">
+        <button id="chip-favs" class="chip chip-fav" title="Show favorites only">&#9733; Favs</button>
+        <button id="chip-live" class="chip hidden" title="Only live now">&#9679; Live only</button>
+      </div>
+    </div>
+    <div id="list" tabindex="0"><!-- rows injected --></div>
+    <div id="empty-state" class="empty hidden"></div>
+  </aside>
+</main>
+
+<!-- Playlists dialog -->
+<div id="dialog-backdrop" class="hidden">
+  <div id="playlists-dialog" role="dialog" aria-modal="true">
+    <div class="dlg-head">
+      <h2>Playlists & EPG</h2>
+      <button id="dlg-close" class="ghost-btn" title="Close">&#10005;</button>
+    </div>
+    <div class="dlg-body">
+      <p class="dlg-note">Point TiviMate / IPTV clients at one of the M3U URLs below and the matching EPG. Playlists are regenerated on every request; the Events playlist always contains the current live &amp; upcoming set.</p>
+      <div class="pl-item">
+        <div class="pl-name">Combined <span class="pl-tag">24/7 + Events</span></div>
+        <div class="pl-url" id="url-all"></div>
+        <div class="pl-actions">
+          <button class="ghost-btn copy" data-target="url-all">Copy</button>
+          <button class="ghost-btn qr" data-target="url-all">QR</button>
+        </div>
+      </div>
+      <div class="pl-item">
+        <div class="pl-name">24/7 channels <span class="pl-tag">TV</span></div>
+        <div class="pl-url" id="url-247"></div>
+        <div class="pl-actions">
+          <button class="ghost-btn copy" data-target="url-247">Copy</button>
+          <button class="ghost-btn qr" data-target="url-247">QR</button>
+        </div>
+        <div class="pl-filter">
+          <label>Group filter</label>
+          <select id="plf-group"><option value="">All groups</option></select>
+        </div>
+      </div>
+      <div class="pl-item">
+        <div class="pl-name">Events <span class="pl-tag">Live & upcoming</span></div>
+        <div class="pl-url" id="url-events"></div>
+        <div class="pl-actions">
+          <button class="ghost-btn copy" data-target="url-events">Copy</button>
+          <button class="ghost-btn qr" data-target="url-events">QR</button>
+        </div>
+        <div class="pl-filter">
+          <label>Category filter</label>
+          <select id="plf-category"><option value="">All categories</option></select>
+        </div>
+      </div>
+      <div class="pl-item">
+        <div class="pl-name">XMLTV EPG <span class="pl-tag">Guide data</span></div>
+        <div class="pl-url" id="url-epg"></div>
+        <div class="pl-actions">
+          <button class="ghost-btn copy" data-target="url-epg">Copy</button>
+          <button class="ghost-btn qr" data-target="url-epg">QR</button>
+        </div>
+      </div>
+      <div id="qr-box" class="hidden">
+        <img id="qr-img" alt="QR code" src="" width="220" height="220">
+        <div id="qr-caption"></div>
+      </div>
+      <div class="tivi-notes">
+        <h3>TiviMate setup</h3>
+        <ol>
+          <li>Add playlist → use the <b>Combined</b> or per-type M3U URL above.</li>
+          <li>EPG → use the <b>XMLTV EPG</b> URL. Event channels carry real start/stop times, so programme countdowns appear in the guide.</li>
+          <li>Events appear in the guide only while they are live or upcoming; ended events leave the playlist automatically after the retention window (default 24&nbsp;h).</li>
+          <li>Playback goes through the built-in proxy, so no extra headers or VPN tricks are needed on the player side.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Multiview wall -->
+<div id="wall" class="hidden">
+  <div id="wall-top">
+    <div class="wall-left">
+      <button id="wall-close" class="ghost-btn">&#8592; Back</button>
+      <h2>Multiview</h2>
+      <div class="seg" id="wall-count">
+        <button data-n="2">2</button>
+        <button data-n="4" class="active">4</button>
+        <button data-n="6">6</button>
+      </div>
+      <div class="seg" id="wall-layout">
+        <button data-layout="grid" class="active">Grid</button>
+        <button data-layout="featured">Featured</button>
+      </div>
+      <select id="wall-preset"><option value="">Presets…</option></select>
+      <button id="wall-save" class="ghost-btn" title="Save current layout as preset">Save</button>
+      <button id="wall-del" class="ghost-btn" title="Delete selected preset">&#128465;</button>
+    </div>
+    <div class="wall-right">
+      <button id="wall-share" class="accent-btn sm">Share URL</button>
+    </div>
+  </div>
+  <div id="wall-grid" class="wall-grid grid-4 layout-grid"><!-- tiles injected --></div>
+  <div id="wall-hint">Drag a tile onto another to swap · click a tile's speaker to unmute its audio (several can be on) · ⤢ toggles a tile's zoom</div>
+</div>
+
+<div id="toasts"></div>
+
+<script src="/vendor/hls.min.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/multiview.js"></script>
+</body>
+</html>

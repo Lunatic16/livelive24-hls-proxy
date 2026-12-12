@@ -1,0 +1,16 @@
+{
+  "name": "livelive-iptv-engine",
+  "version": "1.0.0",
+  "description": "Playlist & EPG engine + web viewer + multiview for live sports IPTV",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4"
+  }
+}
