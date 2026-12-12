@@ -274,21 +274,24 @@ body.wall-open #layout { display: none; }
 .seg { display: flex; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .seg button { background: none; border: none; color: var(--text-dim); padding: 6px 13px; font-size: 12.5px; font-weight: 700; }
 .seg button.active { background: var(--accent-dim); color: var(--accent); }
-#wall-grid { flex: 1; padding: 12px; display: grid; gap: 10px; min-height: 0; }
-.wall-grid.layout-grid.grid-2 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
-.wall-grid.layout-grid.grid-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
-.wall-grid.layout-grid.grid-6 { grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; }
-.wall-grid.layout-featured.grid-2 { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr; }
-.wall-grid.layout-featured.grid-4 { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
-.wall-grid.layout-featured.grid-6 { grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 1fr 1fr; }
+#wall-grid { flex: 1; padding: 12px; display: grid; gap: 10px; min-height: 0; overflow: hidden; }
+/* minmax(0, 1fr) stops a video's intrinsic size from blowing out the tracks */
+.wall-grid.layout-grid.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+.wall-grid.layout-grid.grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.wall-grid.layout-grid.grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+/* featured: the first tile is the big one and spans several cells */
+.wall-grid.layout-featured.grid-2 { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.wall-grid.layout-featured.grid-4 { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); }
+.wall-grid.layout-featured.grid-4 > .tile:first-child { grid-row: 1 / span 3; }
+.wall-grid.layout-featured.grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); }
+.wall-grid.layout-featured.grid-6 > .tile:first-child { grid-column: 1 / span 2; grid-row: 1 / span 2; }
 .tile {
   position: relative; background: #000; border: 1px solid var(--line); border-radius: var(--radius);
-  overflow: hidden; display: flex; flex-direction: column;
+  overflow: hidden; display: flex; flex-direction: column; min-width: 0; min-height: 0;
 }
 .tile.drag-over { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
 .tile.dragging { opacity: .45; }
-.tile video { width: 100%; flex: 1; object-fit: contain; background: #000; min-height: 0; }
-.tile.big video { object-fit: cover; }
+.tile video { display: block; width: 100%; flex: 1 1 0; height: 0; min-height: 0; object-fit: contain; background: #000; }
 .tile-bar {
   display: flex; align-items: center; gap: 6px; padding: 6px 10px;
   background: var(--surface); border-top: 1px solid var(--line);
@@ -302,6 +305,7 @@ body.wall-open #layout { display: none; }
   background: var(--surface); border-style: dashed; font-size: 13px; gap: 8px;
 }
 .tile.zoomed { position: fixed; inset: 4vh 4vw; z-index: 80; }
+.tile.zoomed video { flex: 1 1 0; height: 0; aspect-ratio: auto; }
 #wall-hint { padding: 8px 14px; color: var(--text-dim); font-size: 11.5px; text-align: center; border-top: 1px solid var(--line); }
 .tile .drag-handle { cursor: grab; color: var(--text-dim); }
 
@@ -314,11 +318,18 @@ body.wall-open #layout { display: none; }
   #browser { min-height: 0; }
   #search { width: 130px; }
   #now-title { max-width: 120px; }
-  #wall-grid.layout-grid.grid-2, #wall-grid.layout-grid.grid-4,
-  #wall-grid.layout-featured.grid-2, #wall-grid.layout-featured.grid-4 { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-rows: 1fr; }
-  #wall-grid.layout-grid.grid-6, #wall-grid.layout-featured.grid-6 { grid-template-columns: 1fr 1fr; grid-template-rows: none; grid-auto-rows: 1fr; }
+  /* phones/tablets: stack tiles in a scrollable column of 16:9 players */
+  #wall-grid { overflow-y: auto; align-content: start; grid-auto-rows: max-content; }
+  .tile { flex: none; min-height: max-content; }
+  #wall-grid.wall-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  #wall-grid.wall-grid > .tile:first-child { grid-row: auto; grid-column: auto; }
+  .tile video { flex: none; height: auto; aspect-ratio: 16 / 9; }
+  .tile.empty-tile { aspect-ratio: 16 / 9; }
   .tab { padding: 6px 10px; font-size: 13px; }
   .brand span { display: none; }
+}
+@media (min-width: 621px) and (max-width: 980px) {
+  #wall-grid.wall-grid.grid-6, #wall-grid.wall-grid.grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 620px) {
   #btn-playlists span, #btn-wall span { display: none; }

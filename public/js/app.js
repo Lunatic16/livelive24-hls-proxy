@@ -346,6 +346,31 @@
     showOverlay('error-overlay');
   }
 
+  // Shared hls.js tuning (also used by the multiview tiles).
+  // These are ordinary (non-LL-HLS) live streams fetched through the proxy, so
+  // favour a healthy buffer over minimum latency: sit ~5 segments behind the
+  // live edge, never speed up to "catch up", buffer 40s ahead and be patient
+  // with slow segments instead of stalling/seeking.
+  function hlsConfig(overrides = {}) {
+    return {
+      enableWorker: true,
+      lowLatencyMode: false,
+      backBufferLength: 60,
+      liveSyncDurationCount: 5,
+      liveMaxLatencyDurationCount: 20,
+      maxLiveSyncPlaybackRate: 1,
+      maxBufferLength: 40,
+      maxMaxBufferLength: 90,
+      maxBufferHole: 0.5,
+      nudgeMaxRetry: 10,
+      startFragPrefetch: true,
+      manifestLoadingTimeOut: 12000, manifestLoadingMaxRetry: 2,
+      levelLoadingTimeOut: 15000, levelLoadingMaxRetry: 4,
+      fragLoadingTimeOut: 30000, fragLoadingMaxRetry: 6, fragLoadingRetryDelay: 500,
+      ...overrides,
+    };
+  }
+
   function attachStream(url, label) {
     clearTimeout(state.retryTimer);
     if (!url) {
@@ -355,11 +380,7 @@
     clearHls();
     showOverlay('loading-overlay');
     if (window.Hls && Hls.isSupported()) {
-      const hls = new Hls({
-        enableWorker: true, lowLatencyMode: true, backBufferLength: 90,
-        liveSyncDurationCount: 3, liveMaxLatencyDurationCount: 12,
-        manifestLoadingTimeOut: 12000, manifestLoadingMaxRetry: 2,
-      });
+      const hls = new Hls(hlsConfig());
       state.hls = hls;
       hls.loadSource(url);
       hls.attachMedia(video);
@@ -644,6 +665,7 @@
     get channels() { return state.channels; },
     get events() { return state.events; },
     hlsUrlFor,
+    hlsConfig,
     toast,
   };
 

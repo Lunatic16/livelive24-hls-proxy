@@ -58,7 +58,8 @@
     if (!url) { el.querySelector('.tile-name').textContent = item.title + ' — no HLS source'; return; }
     vid.muted = !el.dataset.audioOn;
     if (window.Hls && Hls.isSupported()) {
-      const hls = new Hls({ enableWorker: true, liveSyncDurationCount: 3 });
+      // lighter buffers than the main player: up to 6 streams play at once
+      const hls = new Hls(window.Viewer.hlsConfig({ maxBufferLength: 20, maxMaxBufferLength: 40, backBufferLength: 20 }));
       state.hls[i] = hls;
       hls.loadSource(url);
       hls.attachMedia(vid);
@@ -76,7 +77,9 @@
 
   function render() {
     grid.className = `wall-grid layout-${state.layout} grid-${state.count}`;
-    const n = Math.max(state.count, state.tiles.filter(Boolean).length);
+    // draw exactly `count` tiles; tiles beyond it stay in state (so raising the
+    // count again restores them) but are not rendered or played
+    const n = state.count;
     let html = '';
     for (let i = 0; i < n; i++) {
       const item = state.tiles[i];

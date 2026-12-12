@@ -2,7 +2,7 @@
 
 # 📡 LiveLive24 IPTV
 
-**A self-hosted playlist & EPG engine with a built-in web viewer and multiview wall for live sports IPTV.**
+**A self-hosted playlist & EPG engine with a built-in web viewer and multiview wall for LiveLive24 IPTV.**
 
 ![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A5%2022-5FA04E?logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-4.x-000000?logo=express&logoColor=white)
@@ -51,7 +51,7 @@
 - ♿ Keyboard-focusable rows
 
 ### 🧱 Multiview wall
-- 🔢 **2 / 4 / 6 tiles** in **grid** or **featured** layout
+- 🔢 **2 / 4 / 6 tiles** in **grid** or **featured** layout (one large hero tile plus a column/row of smaller ones; stacks into a scrollable column on phones)
 - 💾 Named **presets**
 - 🔗 **Shareable URLs**, e.g. `/?wall=4&layout=featured&t=tv:SLUG,ev:ID`
 - 🔊 Per-tile audio (several streams can sound at once) and per-tile zoom
@@ -70,10 +70,13 @@
 <table>
   <tr>
     <td width="50%"><b>📡 24/7 channels</b><br><img src="docs/viewer-channels.png" alt="24/7 channels tab"></td>
-    <td width="50%"><b>🧱 Multiview — grid</b><br><img src="docs/multiview-grid.png" alt="Multiview grid with four tiles"></td>
+    <td width="50%"><b>📋 Playlists &amp; EPG dialog</b><br><img src="docs/playlists-dialog.png" alt="Playlists and EPG dialog"></td>
   </tr>
   <tr>
-    <td width="50%"><b>📋 Playlists &amp; EPG dialog</b><br><img src="docs/playlists-dialog.png" alt="Playlists and EPG dialog"></td>
+    <td width="50%"><b>🧱 Multiview — grid</b><br><img src="docs/multiview-grid.png" alt="Multiview grid with four tiles"></td>
+    <td width="50%"><b>🧱 Multiview — featured (6 tiles)</b><br><img src="docs/multiview-featured.png" alt="Multiview featured layout with six tiles"></td>
+  </tr>
+  <tr>
     <td width="50%"><b>📱 Mobile</b><br><img src="docs/mobile.png" alt="Mobile layout" width="260"></td>
   </tr>
 </table>
@@ -86,7 +89,7 @@
 
 ```bash
 git clone https://github.com/Lunatic16/livelive24-hls-proxy.git
-cd livelive24-hls-proxy
+cd livelive24-hls-proxy.
 docker compose up -d --build
 ```
 
