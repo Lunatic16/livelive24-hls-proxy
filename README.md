@@ -70,11 +70,7 @@
 <table>
   <tr>
     <td width="50%"><b>📡 24/7 channels</b><br><img src="docs/viewer-channels.png" alt="24/7 channels tab"></td>
-    <td width="50%"><b>🏟️ Events by section</b><br><img src="docs/event-sections.png" alt="Event sections sidebar"></td>
-  </tr>
-  <tr>
     <td width="50%"><b>🧱 Multiview — grid</b><br><img src="docs/multiview-grid.png" alt="Multiview grid with four tiles"></td>
-    <td width="50%"><b>🧱 Multiview — featured (6 tiles)</b><br><img src="docs/multiview-featured.png" alt="Multiview featured layout with six tiles"></td>
   </tr>
   <tr>
     <td width="50%"><b>📋 Playlists &amp; EPG dialog</b><br><img src="docs/playlists-dialog.png" alt="Playlists and EPG dialog"></td>
