@@ -77,7 +77,7 @@
     <td width="50%"><b>🧱 Multiview — featured (6 tiles)</b><br><img src="docs/multiview-featured.png" alt="Multiview featured layout with six tiles"></td>
   </tr>
   <tr>
-    <td width="50%"><b>📱 Mobile</b><br><img src="docs/mobile.png" alt="Mobile layout" width="260"></td>
+    <td width="40%"><b>📱 Mobile</b><br><img src="docs/mobile.png" alt="Mobile layout" width="260"></td>
   </tr>
 </table>
 
